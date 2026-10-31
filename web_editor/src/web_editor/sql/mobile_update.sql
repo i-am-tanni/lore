@@ -19,12 +19,9 @@ deleted AS (
           FROM inserted_keywords k
           WHERE k.keyword_id = mk.keyword_id
       )
-),
-link_mobile_keywords AS (
-    INSERT INTO mob_keyword (mobile_id, keyword_id)
-    SELECT updated_mobile.mobile_id, inserted_keywords.keyword_id 
-    FROM updated_mobile, inserted_keywords
-    ON CONFLICT (mobile_id, keyword_id) DO NOTHING
 )
-SELECT mobile_id FROM updated_mobile;
-
+INSERT INTO mob_keyword (mobile_id, keyword_id)
+SELECT updated_mobile.mobile_id, inserted_keywords.keyword_id 
+FROM updated_mobile, inserted_keywords
+ON CONFLICT (mobile_id, keyword_id) DO NOTHING
+;

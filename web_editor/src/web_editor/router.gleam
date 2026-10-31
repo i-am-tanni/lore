@@ -815,17 +815,16 @@ fn update_mobile(req: Request, db: process.Name(pog.Message)) -> Response {
     )
     use mobile <- try(parse_mobile(formdata))
     let db = pog.named_connection(db)
-    use sql.MobileUpdateRow(_) <- try(query1(
-      sql.mobile_update(
+    use _ <- try(
+      query0(sql.mobile_update(
         db,
         id,
         mobile.name,
         mobile.short,
         mobile.long,
         mobile.keywords,
-      ),
-      "mobile id",
-    ))
+      )),
+    )
     let success =
       "<a href='/r/"
       <> mobile_id

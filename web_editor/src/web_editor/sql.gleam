@@ -523,8 +523,9 @@ pub fn item_insert(
 ),
 inserted_keywords AS (
     INSERT INTO keyword (keyword)
-    SELECT unnest($4::text[])
-    ON CONFLICT (keyword) DO UPDATE SET keyword = EXCLUDED.keyword
+    SELECT DISTINCT unnest($4::text[])
+    ON CONFLICT (keyword) DO UPDATE
+        SET keyword = EXCLUDED.keyword
     RETURNING keyword_id
 ),
 link_item_keywords AS (
@@ -711,16 +712,6 @@ SELECT mobile_id FROM inserted_mobile;
   |> pog.execute(db)
 }
 
-/// A row you get from running the `mobile_update` query
-/// defined in `./src/web_editor/sql/mobile_update.sql`.
-///
-/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
-/// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
-///
-pub type MobileUpdateRow {
-  MobileUpdateRow(mobile_id: Int)
-}
-
 /// Runs the `mobile_update` query
 /// defined in `./src/web_editor/sql/mobile_update.sql`.
 ///
@@ -734,11 +725,8 @@ pub fn mobile_update(
   arg_3: String,
   long: String,
   arg_5: List(String),
-) -> Result(pog.Returned(MobileUpdateRow), pog.QueryError) {
-  let decoder = {
-    use mobile_id <- decode.field(0, decode.int)
-    decode.success(MobileUpdateRow(mobile_id:))
-  }
+) -> Result(pog.Returned(Nil), pog.QueryError) {
+  let decoder = decode.map(decode.dynamic, fn(_) { Nil })
 
   "WITH updated_mobile AS (
     UPDATE mobile
@@ -761,15 +749,12 @@ deleted AS (
           FROM inserted_keywords k
           WHERE k.keyword_id = mk.keyword_id
       )
-),
-link_mobile_keywords AS (
-    INSERT INTO mob_keyword (mobile_id, keyword_id)
-    SELECT updated_mobile.mobile_id, inserted_keywords.keyword_id 
-    FROM updated_mobile, inserted_keywords
-    ON CONFLICT (mobile_id, keyword_id) DO NOTHING
 )
-SELECT mobile_id FROM updated_mobile;
-
+INSERT INTO mob_keyword (mobile_id, keyword_id)
+SELECT updated_mobile.mobile_id, inserted_keywords.keyword_id 
+FROM updated_mobile, inserted_keywords
+ON CONFLICT (mobile_id, keyword_id) DO NOTHING
+;
 "
   |> pog.query
   |> pog.parameter(pog.int(mobile_id))
