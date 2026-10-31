@@ -137,7 +137,7 @@ fn new_password(conn: Conn, flash: LoginFlash, input: String) -> Conn {
       parse(flash.splitter, input) |> result.replace_error(Blank),
     )
     use hashes <- try(
-      argus.hash(argus.hasher(), input, argus.gen_salt())
+      argus.hash(argus.hasher(), input)
       |> result.map_error(HashError),
     )
     let update =

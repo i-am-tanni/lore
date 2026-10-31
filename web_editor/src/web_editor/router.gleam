@@ -19,6 +19,46 @@ const char_0 = 48
 
 const char_9 = 57
 
+const css_edit =
+  "body{
+        font-family: monospace;
+  }
+  .id_readonly{
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+    cursor: not-allowed;
+    border: 1px solid #ccc;
+  }
+  .description{
+    width: 500px;
+    height: 200px;
+  },
+  input[type='text2']{
+    width: 400px;
+    height: 150px;
+  },
+  input[type='int']{
+    width: 75px;
+  }
+  input[name='name']{
+    width: 400px;
+  }
+  input[name='short']{
+    width: 400px;
+  }
+  input[name='symbol']{
+    width: 18px;
+    justify-content: center;
+  }
+  input[name='num_exits']{
+    display: none;
+  }
+  .exit_list{
+    list-style-type: none;
+    margin: 15;
+    padding: 0;
+  }"
+
 pub type Room {
   Room(data: RoomPageData, exits: List(sql.ExitGetRow))
 }
@@ -109,6 +149,8 @@ pub fn handle_request(req: Request, db: process.Name(pog.Message)) -> Response {
     }
     ["r", _id], Post -> update_room(req, db)
     ["i"], Get -> new_item_page(req)
+    ["i"], Post -> insert_item(req, db)
+    ["i", _id], Post -> update_item(req, db)
     ["i", item_id], Get -> {
       case item_get(item_id, db) {
         Ok(item) -> item_page(req, item)
@@ -434,7 +476,6 @@ fn room_page(_req: Request, room: Room) -> Response {
                   attribute.type_("text"),
                   attribute.class("description"),
                   attribute.name("description"),
-                  attribute.value(description),
                   attribute.maxlength(1024),
                   attribute.required(True),
                 ],
@@ -572,7 +613,7 @@ fn zone_page(_req: Request, zone: Zone) -> Response {
 fn new_item_page(_req: Request) -> Response {
   let html =
     element.fragment([
-      html.head([], []),
+      html.head([], [html.style([], css_edit)]),
       html.div([], [
         html.form([attribute.method("post")], [
           html.label([], [
@@ -604,10 +645,6 @@ fn new_item_page(_req: Request) -> Response {
               attribute.required(True),
             ]),
           ]),
-          html.div([], [
-            html.label([], [html.text("Zone Id:")]),
-            html.input([attribute.type_("int"), attribute.name("zone_id")]),
-          ]),
           html.label([], [
             html.text("Keywords:"),
             html.input([
@@ -626,6 +663,7 @@ fn new_item_page(_req: Request) -> Response {
                 attribute.name("long"),
                 attribute.class("description"),
                 attribute.placeholder("Insert item description here."),
+                attribute.maxlength(1024),
                 attribute.spellcheck(True),
                 attribute.required(True),
               ],
@@ -644,7 +682,7 @@ fn new_item_page(_req: Request) -> Response {
 fn item_page(_req: Request, item: sql.ItemGetRow) -> Response {
   let html =
     element.fragment([
-      html.head([], []),
+      html.head([], [html.style([], css_edit)]),
       html.div([], [
         html.form([attribute.method("post")], [
           html.label([], [
@@ -660,29 +698,27 @@ fn item_page(_req: Request, item: sql.ItemGetRow) -> Response {
           html.label([], [
             html.text("Name:"),
             html.input([
-              attribute.type_("int"),
-              attribute.name("name"),
+              attribute.type_("short"),
+              attribute.name("short"),
               attribute.value(item.name),
               attribute.required(True),
             ]),
           ]),
+        ]),
+        html.div([], [
           html.label([], [
             html.text("Short:"),
             html.input([
-              attribute.type_("int"),
+              attribute.type_("short"),
               attribute.name("short"),
               attribute.value(item.short),
               attribute.required(True),
             ]),
           ]),
-          html.div([], [
-            html.label([], [html.text("Zone Id:")]),
-            html.input([attribute.type_("int"), attribute.name("zone_id")]),
-          ]),
           html.label([], [
             html.text("Keywords:"),
             html.input([
-              attribute.type_("int"),
+              attribute.type_("short"),
               attribute.name("keywords"),
               attribute.value(string.join(item.keywords, " ")),
               attribute.required(True),
@@ -694,11 +730,11 @@ fn item_page(_req: Request, item: sql.ItemGetRow) -> Response {
               [
                 attribute.name("long"),
                 attribute.class("description"),
-                attribute.value(item.long),
+                attribute.maxlength(1024),
                 attribute.spellcheck(True),
                 attribute.required(True),
               ],
-              "",
+              item.long,
             ),
           ]),
           html.input([attribute.type_("submit"), attribute.value("Update")]),
@@ -721,7 +757,7 @@ fn insert_item(req: Request, db: process.Name(pog.Message)) -> Response {
     ))
     let item_id = int.to_string(item_id)
     let success =
-      "<a href='/r/" <> item_id <> "'>Inserted item id #" <> item_id <> "!</a>"
+      "<a href='/i/" <> item_id <> "'>Inserted item id #" <> item_id <> "!</a>"
     Ok(success)
   }
   case result {
@@ -744,10 +780,16 @@ fn update_item(req: Request, db: process.Name(pog.Message)) -> Response {
     )
     use item <- try(parse_item(formdata))
     let db = pog.named_connection(db)
-    use sql.ItemUpdateRow(_) <- try(query1(
-      sql.item_update(db, id, item.name, item.short, item.long, item.keywords),
-      "item id",
-    ))
+    use _ <- try(
+      query0(sql.item_update(
+        db,
+        id,
+        item.name,
+        item.short,
+        item.long,
+        item.keywords,
+      )),
+    )
     let success =
       "<a href='/r/" <> item_id <> "'>Updated item id #" <> item_id <> "!</a>"
     Ok(success)
@@ -881,7 +923,11 @@ fn update_room(req: Request, db: process.Name(pog.Message)) -> Response {
       |> result.replace_error(WrongType("Invalid room id")),
     )
     use room <- try(parse_room(formdata))
-    let to_room_id = form_get_int(formdata, "to_room_id")
+    use to_room_id <- try(case form_get_int(formdata, "to_room_id") {
+      Ok(id) if id > 0 -> Ok(id)
+      Ok(_) -> Error(NotFound("To Room Id"))
+      Error(err) -> Error(err)
+    })
     use _ <- try(
       query0(sql.room_update(
         db,
@@ -903,37 +949,26 @@ fn update_room(req: Request, db: process.Name(pog.Message)) -> Response {
 
     let success = "<a href='/r/" <> room_id <> "'>Updated!</a>"
     // Add exit if inputted
-    case to_room_id {
-      Ok(to_room_id) if to_room_id != 0 -> {
-        use exit_keyword <- try(
-          form_get(formdata, "exit_keyword") |> result.map(string_to_direction),
-        )
-        let door = case form_get_bool(formdata, "door") {
-          True -> Some(DoorInsert("closed"))
-          False -> None
-        }
-        use _ <- try(new_exit(
-          db,
-          ExitInsert(id, to_room_id, exit_keyword:, door:),
-        ))
-        use <- bool.guard(
-          !form_get_bool(formdata, "is_two_way_exit"),
-          Ok(success),
-        )
-        // If the exit is two-way, insert other side
-        use _ <- result.try(new_exit(
-          db,
-          ExitInsert(
-            to_room_id,
-            id,
-            exit_keyword: direction_opposite(exit_keyword),
-            door:,
-          ),
-        ))
-        Ok(success)
-      }
-      _ -> Ok(success)
+    use exit_keyword <- try(
+      form_get(formdata, "exit_keyword") |> result.map(string_to_direction),
+    )
+    let door = case form_get_bool(formdata, "door") {
+      True -> Some(DoorInsert("closed"))
+      False -> None
     }
+    use _ <- try(new_exit(db, ExitInsert(id, to_room_id, exit_keyword:, door:)))
+    use <- bool.guard(!form_get_bool(formdata, "is_two_way_exit"), Ok(success))
+    // If the exit is two-way, insert other side
+    use _ <- result.try(new_exit(
+      db,
+      ExitInsert(
+        to_room_id,
+        id,
+        exit_keyword: direction_opposite(exit_keyword),
+        door:,
+      ),
+    ))
+    Ok(success)
   }
 
   case result {
@@ -947,12 +982,17 @@ fn update_room(req: Request, db: process.Name(pog.Message)) -> Response {
 }
 
 fn parse_item(formdata: wisp.FormData) -> Result(ItemParsed, Error) {
-  use _zone_id <- try(form_get_int(formdata, "zone_id"))
   use name <- try(form_get(formdata, "name"))
   use short <- try(form_get(formdata, "short"))
   use long <- try(form_get(formdata, "long"))
   use keywords <- try(form_get(formdata, "keywords"))
-  use keywords <- try(case string.split(keywords, " ") {
+  let keywords =
+    keywords
+    |> string.trim
+    |> string.split(" ")
+    |> list.filter(fn(kw) { kw != "" })
+
+  use keywords <- try(case keywords {
     keywords if keywords != [] -> Ok(keywords)
     _ -> Error(NotFound("Keywords"))
   })

@@ -5,8 +5,9 @@ WITH inserted_item AS (
 ),
 inserted_keywords AS (
     INSERT INTO keyword (keyword)
-    SELECT unnest($4::text[])
-    ON CONFLICT (keyword) DO UPDATE SET keyword = EXCLUDED.keyword
+    SELECT DISTINCT unnest($4::text[])
+    ON CONFLICT (keyword) DO UPDATE
+        SET keyword = EXCLUDED.keyword
     RETURNING keyword_id
 ),
 link_item_keywords AS (

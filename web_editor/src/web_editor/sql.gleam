@@ -1,6 +1,6 @@
 //// This module contains the code to run the sql queries defined in
 //// `./src/web_editor/sql`.
-//// > 🐿️ This module was generated automatically using v4.4.1 of
+//// > 🐿️ This module was generated automatically using v4.7.0 of
 //// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ////
 
@@ -11,7 +11,7 @@ import pog
 /// Runs the `door_deactivate` query
 /// defined in `./src/web_editor/sql/door_deactivate.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn door_deactivate(
@@ -32,7 +32,7 @@ WHERE door_id = $1;"
 /// A row you get from running the `door_get` query
 /// defined in `./src/web_editor/sql/door_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type DoorGetRow {
@@ -42,7 +42,7 @@ pub type DoorGetRow {
 /// Runs the `door_get` query
 /// defined in `./src/web_editor/sql/door_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn door_get(
@@ -70,7 +70,7 @@ WHERE r.room_id = $1;
 /// A row you get from running the `door_get_from_exit_id` query
 /// defined in `./src/web_editor/sql/door_get_from_exit_id.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type DoorGetFromExitIdRow {
@@ -80,7 +80,7 @@ pub type DoorGetFromExitIdRow {
 /// Runs the `door_get_from_exit_id` query
 /// defined in `./src/web_editor/sql/door_get_from_exit_id.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn door_get_from_exit_id(
@@ -105,7 +105,7 @@ WHERE s.exit_id = $1;
 /// A row you get from running the `door_insert` query
 /// defined in `./src/web_editor/sql/door_insert.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type DoorInsertRow {
@@ -114,7 +114,7 @@ pub type DoorInsertRow {
 
 /// recycle any inactive ids before inserting a new row
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn door_insert(
@@ -155,12 +155,12 @@ RETURNING door_id;
 /// Runs the `exit_deactivate` query
 /// defined in `./src/web_editor/sql/exit_deactivate.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn exit_deactivate(
   db: pog.Connection,
-  arg_1: Int,
+  exit_id: Int,
 ) -> Result(pog.Returned(Nil), pog.QueryError) {
   let decoder = decode.map(decode.dynamic, fn(_) { Nil })
 
@@ -195,7 +195,7 @@ WHERE
 ;
 "
   |> pog.query
-  |> pog.parameter(pog.int(arg_1))
+  |> pog.parameter(pog.int(exit_id))
   |> pog.returning(decoder)
   |> pog.execute(db)
 }
@@ -203,7 +203,7 @@ WHERE
 /// A row you get from running the `exit_get` query
 /// defined in `./src/web_editor/sql/exit_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type ExitGetRow {
@@ -220,12 +220,12 @@ pub type ExitGetRow {
 /// Runs the `exit_get` query
 /// defined in `./src/web_editor/sql/exit_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn exit_get(
   db: pog.Connection,
-  arg_1: Int,
+  e_from_room_id: Int,
 ) -> Result(pog.Returned(ExitGetRow), pog.QueryError) {
   let decoder = {
     use exit_id <- decode.field(0, decode.int)
@@ -257,14 +257,14 @@ LEFT JOIN door_side as d
 WHERE e.from_room_id = $1 AND e.is_active = TRUE;
 "
   |> pog.query
-  |> pog.parameter(pog.int(arg_1))
+  |> pog.parameter(pog.int(e_from_room_id))
   |> pog.returning(decoder)
   |> pog.execute(db)
 }
 
 /// recycle any inactive ids before inserting a new row
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn exit_insert(
@@ -306,7 +306,7 @@ WHERE NOT EXISTS (SELECT 1 FROM reused);
 
 /// recycle any inactive ids before inserting a new row
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn exit_insert_2way(
@@ -369,7 +369,7 @@ WHERE NOT EXISTS (SELECT 1 FROM reused_reverse)
 
 /// recycle any inactive ids before inserting a new row
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn exit_insert_w_door(
@@ -435,7 +435,7 @@ WHERE NOT EXISTS (SELECT 1 FROM door_side_reused);
 /// A row you get from running the `item_get` query
 /// defined in `./src/web_editor/sql/item_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type ItemGetRow {
@@ -451,7 +451,7 @@ pub type ItemGetRow {
 /// Runs the `item_get` query
 /// defined in `./src/web_editor/sql/item_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn item_get(
@@ -491,7 +491,7 @@ WHERE i.item_id = $1;
 /// A row you get from running the `item_insert` query
 /// defined in `./src/web_editor/sql/item_insert.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type ItemInsertRow {
@@ -501,7 +501,7 @@ pub type ItemInsertRow {
 /// Runs the `item_insert` query
 /// defined in `./src/web_editor/sql/item_insert.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn item_insert(
@@ -544,34 +544,21 @@ SELECT item_id FROM inserted_item;
   |> pog.execute(db)
 }
 
-/// A row you get from running the `item_update` query
-/// defined in `./src/web_editor/sql/item_update.sql`.
-///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
-/// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
-///
-pub type ItemUpdateRow {
-  ItemUpdateRow(item_id: Int)
-}
-
 /// Runs the `item_update` query
 /// defined in `./src/web_editor/sql/item_update.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn item_update(
   db: pog.Connection,
-  arg_1: Int,
+  item_id: Int,
   arg_2: String,
   arg_3: String,
-  arg_4: String,
+  long: String,
   arg_5: List(String),
-) -> Result(pog.Returned(ItemUpdateRow), pog.QueryError) {
-  let decoder = {
-    use item_id <- decode.field(0, decode.int)
-    decode.success(ItemUpdateRow(item_id:))
-  }
+) -> Result(pog.Returned(Nil), pog.QueryError) {
+  let decoder = decode.map(decode.dynamic, fn(_) { Nil })
 
   "WITH updated_item AS (
     UPDATE item
@@ -582,7 +569,8 @@ pub fn item_update(
 inserted_keywords AS (
     INSERT INTO keyword (keyword)
     SELECT DISTINCT unnest($5::text[])
-    ON CONFLICT (keyword) DO UPDATE SET keyword = EXCLUDED.keyword
+    ON CONFLICT (lower(keyword)) DO UPDATE
+        SET keyword = EXCLUDED.keyword
     RETURNING keyword_id
 ),
 deleted AS (
@@ -594,21 +582,18 @@ deleted AS (
           FROM inserted_keywords k
           WHERE k.keyword_id = ik.keyword_id
       )
-),
-link_item_keywords AS (
-    INSERT INTO item_keyword (item_id, keyword_id)
-    SELECT updated_item.item_id, inserted_keywords.keyword_id 
-    FROM updated_item, inserted_keywords
-    ON CONFLICT (item_id, keyword_id) DO NOTHING
 )
-SELECT item_id FROM updated_item;
-
+INSERT INTO item_keyword (item_id, keyword_id)
+SELECT updated_item.item_id, inserted_keywords.keyword_id 
+FROM updated_item, inserted_keywords
+ON CONFLICT (item_id, keyword_id) DO NOTHING
+;
 "
   |> pog.query
-  |> pog.parameter(pog.int(arg_1))
+  |> pog.parameter(pog.int(item_id))
   |> pog.parameter(pog.text(arg_2))
   |> pog.parameter(pog.text(arg_3))
-  |> pog.parameter(pog.text(arg_4))
+  |> pog.parameter(pog.text(long))
   |> pog.parameter(pog.array(fn(value) { pog.text(value) }, arg_5))
   |> pog.returning(decoder)
   |> pog.execute(db)
@@ -617,7 +602,7 @@ SELECT item_id FROM updated_item;
 /// A row you get from running the `mobile_get` query
 /// defined in `./src/web_editor/sql/mobile_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type MobileGetRow {
@@ -625,7 +610,7 @@ pub type MobileGetRow {
     mobile_id: Int,
     name: String,
     short: String,
-    long: Option(String),
+    long: String,
     keywords: List(String),
   )
 }
@@ -633,7 +618,7 @@ pub type MobileGetRow {
 /// Runs the `mobile_get` query
 /// defined in `./src/web_editor/sql/mobile_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn mobile_get(
@@ -644,7 +629,7 @@ pub fn mobile_get(
     use mobile_id <- decode.field(0, decode.int)
     use name <- decode.field(1, decode.string)
     use short <- decode.field(2, decode.string)
-    use long <- decode.field(3, decode.optional(decode.string))
+    use long <- decode.field(3, decode.string)
     use keywords <- decode.field(4, decode.list(decode.string))
     decode.success(MobileGetRow(mobile_id:, name:, short:, long:, keywords:))
   }
@@ -673,7 +658,7 @@ WHERE i.mobile_id = $1;
 /// A row you get from running the `mobile_insert` query
 /// defined in `./src/web_editor/sql/mobile_insert.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type MobileInsertRow {
@@ -683,7 +668,7 @@ pub type MobileInsertRow {
 /// Runs the `mobile_insert` query
 /// defined in `./src/web_editor/sql/mobile_insert.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn mobile_insert(
@@ -729,7 +714,7 @@ SELECT mobile_id FROM inserted_mobile;
 /// A row you get from running the `mobile_update` query
 /// defined in `./src/web_editor/sql/mobile_update.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type MobileUpdateRow {
@@ -739,15 +724,15 @@ pub type MobileUpdateRow {
 /// Runs the `mobile_update` query
 /// defined in `./src/web_editor/sql/mobile_update.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn mobile_update(
   db: pog.Connection,
-  arg_1: Int,
+  mobile_id: Int,
   arg_2: String,
   arg_3: String,
-  arg_4: String,
+  long: String,
   arg_5: List(String),
 ) -> Result(pog.Returned(MobileUpdateRow), pog.QueryError) {
   let decoder = {
@@ -787,10 +772,10 @@ SELECT mobile_id FROM updated_mobile;
 
 "
   |> pog.query
-  |> pog.parameter(pog.int(arg_1))
+  |> pog.parameter(pog.int(mobile_id))
   |> pog.parameter(pog.text(arg_2))
   |> pog.parameter(pog.text(arg_3))
-  |> pog.parameter(pog.text(arg_4))
+  |> pog.parameter(pog.text(long))
   |> pog.parameter(pog.array(fn(value) { pog.text(value) }, arg_5))
   |> pog.returning(decoder)
   |> pog.execute(db)
@@ -799,7 +784,7 @@ SELECT mobile_id FROM updated_mobile;
 /// A row you get from running the `room_get` query
 /// defined in `./src/web_editor/sql/room_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type RoomGetRow {
@@ -819,7 +804,7 @@ pub type RoomGetRow {
 /// Runs the `room_get` query
 /// defined in `./src/web_editor/sql/room_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn room_get(
@@ -872,7 +857,7 @@ WHERE r.room_id = $1;"
 /// A row you get from running the `room_insert` query
 /// defined in `./src/web_editor/sql/room_insert.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type RoomInsertRow {
@@ -882,7 +867,7 @@ pub type RoomInsertRow {
 /// Runs the `room_insert` query
 /// defined in `./src/web_editor/sql/room_insert.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn room_insert(
@@ -918,19 +903,19 @@ RETURNING room_id;"
 /// Runs the `room_update` query
 /// defined in `./src/web_editor/sql/room_update.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn room_update(
   db: pog.Connection,
-  arg_1: Int,
+  room_id: Int,
   arg_2: Int,
   arg_3: String,
   arg_4: String,
   arg_5: String,
   arg_6: Int,
   arg_7: Int,
-  arg_8: Int,
+  z: Int,
 ) -> Result(pog.Returned(Nil), pog.QueryError) {
   let decoder = decode.map(decode.dynamic, fn(_) { Nil })
 
@@ -938,14 +923,14 @@ pub fn room_update(
 SET zone_id=$2, name=$3, description=$4, symbol=$5, x=$6, y=$7, z=$8
 WHERE room_id = $1"
   |> pog.query
-  |> pog.parameter(pog.int(arg_1))
+  |> pog.parameter(pog.int(room_id))
   |> pog.parameter(pog.int(arg_2))
   |> pog.parameter(pog.text(arg_3))
   |> pog.parameter(pog.text(arg_4))
   |> pog.parameter(pog.text(arg_5))
   |> pog.parameter(pog.int(arg_6))
   |> pog.parameter(pog.int(arg_7))
-  |> pog.parameter(pog.int(arg_8))
+  |> pog.parameter(pog.int(z))
   |> pog.returning(decoder)
   |> pog.execute(db)
 }
@@ -953,7 +938,7 @@ WHERE room_id = $1"
 /// A row you get from running the `zone_get` query
 /// defined in `./src/web_editor/sql/zone_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type ZoneGetRow {
@@ -963,7 +948,7 @@ pub type ZoneGetRow {
 /// Runs the `zone_get` query
 /// defined in `./src/web_editor/sql/zone_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn zone_get(
@@ -990,7 +975,7 @@ WHERE zone_id = $1;"
 /// A row you get from running the `zone_rooms_get` query
 /// defined in `./src/web_editor/sql/zone_rooms_get.sql`.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type ZoneRoomsGetRow {
@@ -1000,12 +985,12 @@ pub type ZoneRoomsGetRow {
 /// Runs the `zone_rooms_get` query
 /// defined in `./src/web_editor/sql/zone_rooms_get.sql`.
 ///
-/// > 🐿️ This function was generated automatically using v4.4.1 of
+/// > 🐿️ This function was generated automatically using v4.7.0 of
 /// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub fn zone_rooms_get(
   db: pog.Connection,
-  arg_1: Int,
+  zone_id: Int,
 ) -> Result(pog.Returned(ZoneRoomsGetRow), pog.QueryError) {
   let decoder = {
     use room_id <- decode.field(0, decode.int)
@@ -1017,7 +1002,7 @@ pub fn zone_rooms_get(
 WHERE zone_id = $1
 ORDER BY room_id;"
   |> pog.query
-  |> pog.parameter(pog.int(arg_1))
+  |> pog.parameter(pog.int(zone_id))
   |> pog.returning(decoder)
   |> pog.execute(db)
 }
@@ -1026,7 +1011,7 @@ ORDER BY room_id;"
 
 /// Corresponds to the Postgres `access_state` enum.
 ///
-/// > 🐿️ This type definition was generated automatically using v4.4.1 of the
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
 /// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
 ///
 pub type AccessState {
