@@ -157,6 +157,9 @@ pub fn handle_request(req: Request, db: process.Name(pog.Message)) -> Response {
         Error(error) -> wisp.bad_request(string.inspect(error))
       }
     }
+    ["m"], Get -> new_mobile_page(req)
+    ["m"], Post -> insert_mobile(req, db)
+    ["m", _id], Post -> update_mobile(req, db)
     ["z", zone_id], Get -> {
       case zone_get(zone_id, db) {
         Ok(zone) -> zone_page(req, zone)
@@ -803,6 +806,75 @@ fn update_item(req: Request, db: process.Name(pog.Message)) -> Response {
 
     Error(error) -> wisp.bad_request(string.inspect(error))
   }
+}
+
+fn new_mobile_page(_req: Request) -> Response {
+  let html =
+    element.fragment([
+      html.head([], [html.style([], css_edit)]),
+      html.div([], [
+        html.form([attribute.method("post")], [
+          html.label([], [
+            html.text("Id:"),
+            html.input([
+              attribute.type_("int"),
+              attribute.class("id_readonly"),
+              attribute.name("room_id"),
+              attribute.readonly(True),
+            ]),
+          ]),
+          html.label([], [
+            html.text("Name:"),
+            html.input([
+              attribute.type_("int"),
+              attribute.name("name"),
+              attribute.placeholder("Insert mobile Name Here"),
+              attribute.required(True),
+            ]),
+          ]),
+          html.label([], [
+            html.text("Short:"),
+            html.input([
+              attribute.type_("int"),
+              attribute.name("short"),
+              attribute.placeholder(
+                "Insert what the mobile shows dropped in the room here",
+              ),
+              attribute.required(True),
+            ]),
+          ]),
+          html.label([], [
+            html.text("Keywords:"),
+            html.input([
+              attribute.type_("int"),
+              attribute.name("keywords"),
+              attribute.placeholder(
+                "Insert a space separated list of mobile keywords here.",
+              ),
+              attribute.required(True),
+            ]),
+          ]),
+          html.div([], [
+            html.label([], [html.text("Description:")]),
+            html.textarea(
+              [
+                attribute.name("long"),
+                attribute.class("description"),
+                attribute.placeholder("Insert mobile description here."),
+                attribute.maxlength(1024),
+                attribute.spellcheck(True),
+                attribute.required(True),
+              ],
+              "",
+            ),
+          ]),
+          html.input([attribute.type_("submit"), attribute.value("Update")]),
+        ]),
+      ]),
+    ])
+    |> element.to_string
+
+  wisp.ok() |> wisp.html_body(html)
 }
 
 fn update_mobile(req: Request, db: process.Name(pog.Message)) -> Response {
