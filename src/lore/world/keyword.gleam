@@ -65,7 +65,7 @@ pub type QuantitySearch {
   QuantitySearch(keyword: Keyword, quantity: Int)
 }
 
-pub type SpecifiedSearch {
+pub type Search {
   Ordinal(OrdinalSearch)
   Quantity(QuantitySearch)
 }
@@ -154,7 +154,7 @@ pub fn to_id(
   |> actor.call(1000, Lookup(caller: _, keyword:))
 }
 
-pub fn to_term(search_info: SpecifiedSearch) -> String {
+pub fn to_term(search_info: Search) -> String {
   case search_info {
     Ordinal(OrdinalSearch(keyword:, ..)) -> keyword.term
     Quantity(QuantitySearch(keyword:, ..)) -> keyword.term
@@ -192,7 +192,7 @@ pub fn pop_nth_match(
   list: List(a),
   seek: OrdinalSearch,
   predicate: fn(a, Int) -> Bool,
-) {
+) -> Result(#(a, List(a)), Nil) {
   my_list.pop_nth_match(list, seek.ordinal, predicate(_, seek.keyword.id))
 }
 
@@ -201,7 +201,7 @@ pub fn pop_nth_match(
 ///
 pub fn partition(
   list: List(a),
-  search_info: SpecifiedSearch,
+  search_info: Search,
   predicate: fn(a, Int) -> Bool,
 ) -> #(List(a), List(a)) {
   case search_info {
@@ -220,7 +220,7 @@ pub fn specified_search_parse(
   keyword s: String,
   quantity quantity_splitter: splitter.Splitter,
   ordinal ordinal_splitter: splitter.Splitter,
-) -> Result(SpecifiedSearch, Nil) {
+) -> Result(Search, Nil) {
   use <- result.lazy_or(
     quantity_parse(actor_name, s, quantity_splitter)
     |> result.map(Quantity),

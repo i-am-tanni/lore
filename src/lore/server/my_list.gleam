@@ -204,16 +204,18 @@ fn unique_by_loop(
 }
 
 /// Similar to list.key_pop but with a function for the filter instead of a key
+/// A negative ordinal searches in reverse order.
+/// An error is returned if nothing is found or the list is empty.
 ///
 pub fn pop_nth_match(
   list: List(a),
   ordinal: Int,
-  one_that_is_desired: fn(a) -> Bool,
+  is_match: fn(a) -> Bool,
 ) -> Result(#(a, List(a)), Nil) {
   case ordinal > 0 {
-    True -> pop_nth_match_loop(list, ordinal, one_that_is_desired, [])
+    True -> pop_nth_match_loop(list, ordinal, is_match, [])
     False ->
-      pop_nth_match_loop(list.reverse(list), ordinal, one_that_is_desired, [])
+      pop_nth_match_loop(list.reverse(list), ordinal * -1, is_match, [])
       |> result.map(fn(tuple) {
         let #(item, filtered) = tuple
         #(item, list.reverse(filtered))
@@ -224,24 +226,17 @@ pub fn pop_nth_match(
 fn pop_nth_match_loop(
   list: List(a),
   ordinal: Int,
-  one_that_is_desired: fn(a) -> Bool,
+  is_match: fn(a) -> Bool,
   checked: List(a),
 ) -> Result(#(a, List(a)), Nil) {
   case list {
     [] -> Error(Nil)
     [first, ..rest] ->
-      case one_that_is_desired(first) {
+      case is_match(first) {
         True if ordinal <= 1 -> Ok(#(first, reverse_and_prepend(checked, rest)))
         True ->
-          pop_nth_match_loop(rest, ordinal - 1, one_that_is_desired, [
-            first,
-            ..checked
-          ])
-        False ->
-          pop_nth_match_loop(rest, ordinal, one_that_is_desired, [
-            first,
-            ..checked
-          ])
+          pop_nth_match_loop(rest, ordinal - 1, is_match, [first, ..checked])
+        False -> pop_nth_match_loop(rest, ordinal, is_match, [first, ..checked])
       }
   }
 }
@@ -284,28 +279,48 @@ pub fn map_range(start: Int, stop: Int, map_fun: fn(Int) -> a) -> List(a) {
 
 // A combination of list.partition and list.take where the partition short
 // circuits once the desired amount is categorized into the first list
+// Returns #(matches, remainder)
 pub fn partition_take(
   list: List(a),
   up_to_n: Int,
-  categorize: fn(a) -> Bool,
+  is_match: fn(a) -> Bool,
 ) -> #(List(a), List(a)) {
-  partition_take_loop(list, up_to_n, categorize, [])
+  case up_to_n {
+    _ if up_to_n > 0 -> partition_take_loop(list, up_to_n, is_match, [], [])
+    _ if up_to_n < 0 ->
+      partition_take_loop(list.reverse(list), -1 * up_to_n, is_match, [], [])
+    _ -> #([], list)
+  }
 }
 
-pub fn partition_take_loop(
+fn partition_take_loop(
   list: List(a),
   up_to_n: Int,
-  categorize: fn(a) -> Bool,
-  acc: List(a),
+  is_match: fn(a) -> Bool,
+  matches: List(a),
+  remaining: List(a),
 ) -> #(List(a), List(a)) {
   case list {
-    [] -> #(list.reverse(acc), [])
-    rest if up_to_n < 1 -> #(list.reverse(acc), rest)
+    [] -> #(list.reverse(matches), list.reverse(remaining))
+    rest if up_to_n < 1 -> #(
+      list.reverse(matches),
+      list.reverse(remaining) |> list.append(rest),
+    )
     [first, ..rest] ->
-      case categorize(first) {
+      case is_match(first) {
         True ->
-          partition_take_loop(rest, up_to_n - 1, categorize, [first, ..acc])
-        False -> partition_take_loop(rest, up_to_n, categorize, acc)
+          partition_take_loop(
+            rest,
+            up_to_n - 1,
+            is_match,
+            [first, ..matches],
+            remaining,
+          )
+        False ->
+          partition_take_loop(rest, up_to_n, is_match, matches, [
+            first,
+            ..remaining
+          ])
       }
   }
 }
