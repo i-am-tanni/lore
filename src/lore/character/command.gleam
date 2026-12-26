@@ -438,7 +438,7 @@ fn try_keyword(s: String, word: Splitter) -> Result(#(String, String), Nil) {
 fn specified_search_parse(
   conn: Conn,
   keyword: String,
-) -> Result(keyword.SpecifiedSearch, Nil) {
+) -> Result(keyword.Search, Nil) {
   let conn.Splitters(ordinal:, quantity:, ..) = conn.splitters(conn)
   conn.named_actors(conn).keyword
   |> keyword.specified_search_parse(keyword:, ordinal:, quantity:)

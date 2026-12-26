@@ -59,7 +59,7 @@ pub fn communicate(data: event.RoomCommunicationData) -> Action {
   )
 }
 
-pub fn item_get(query: keyword.SpecifiedSearch) -> Action {
+pub fn item_get(query: keyword.Search) -> Action {
   Action(
     event: External(event.ItemGet(query)),
     id: world.generate_id(),
@@ -131,7 +131,7 @@ pub fn get_all_from_container_self(container: keyword.OrdinalSearch) -> Action {
 
 pub fn get_item_from_container_self(
   container: keyword.OrdinalSearch,
-  search: keyword.SpecifiedSearch,
+  search: keyword.Search,
 ) -> Action {
   Action(
     event: Internal(do_get_item_from_container_self(_, container, search)),
@@ -144,7 +144,7 @@ pub fn get_item_from_container_self(
 
 pub fn put_item_into_container_self(
   container: keyword.OrdinalSearch,
-  search: keyword.SpecifiedSearch,
+  search: keyword.Search,
 ) -> Action {
   Action(
     event: Internal(do_put_item_into_container_self(_, container, search)),
@@ -292,7 +292,7 @@ fn do_get_all_from_container_self(
 fn do_get_item_from_container_self(
   conn: Conn,
   container_keyword: keyword.OrdinalSearch,
-  item_keyword: keyword.SpecifiedSearch,
+  item_keyword: keyword.Search,
 ) -> Conn {
   let self = conn.character_get(conn)
   let result =
@@ -370,7 +370,7 @@ fn do_put_all_into_container_self(
 fn do_put_item_into_container_self(
   conn: Conn,
   container_keyword: keyword.OrdinalSearch,
-  item_keyword: keyword.SpecifiedSearch,
+  item_keyword: keyword.Search,
 ) -> Conn {
   let self = conn.character_get(conn)
   let inventory = self.inventory
