@@ -189,8 +189,7 @@ fn dispatch_from_character(
       item_put_in(model, event, items, container)
     event.CombatRequest(data) -> combat_request(model, event, data)
     event.Slay(data) -> combat_slay(model, event, data)
-    event.UpdateCharacter ->
-      update_character_in_room(model, event, event.acting_character)
+    event.UpdateAffects(affects) -> update_affects(model, event, affects)
   }
 
   effect.realize(
@@ -607,19 +606,21 @@ fn look_at(
   #(model, effect)
 }
 
-fn update_character_in_room(
+/// Applies the new affects to the room's own copy of the character. Ignore the
+/// rest of `event.acting_character`, which may be older than the room's copy.
+///
+pub fn update_affects(
   model: Model,
-  _event: Event(event.CharacterToRoomEvent, CharacterMessage),
-  acting_character: world.Mobile,
+  event: Event(event.CharacterToRoomEvent, CharacterMessage),
+  affects: bit_set.BitSet(world.MobAffect),
 ) -> #(Model, RoomEffect(CharacterMessage)) {
+  let id = event.acting_character.id
   let update = {
     let room = model.room
     let characters =
-      my_list.update(room.characters, update_character(
-        _,
-        acting_character.id,
-        acting_character,
-      ))
+      my_list.update(room.characters, fn(character) {
+        update_character(character, id, world.Mobile(..character, affects:))
+      })
     let room = world.Room(..room, characters:)
     Model(..model, room:)
   }
@@ -1182,7 +1183,7 @@ fn combat_process(
       }
 
       False -> {
-        let update = Model(..model, is_in_combat: False)
+        let update = Model(..model, room:, is_in_combat: False)
         #(update, effect.batch([combat_commit, ..schedule_corpse_clean_up]))
       }
     }

@@ -949,18 +949,18 @@ fn mobile_spawn_command(conn: Conn, command: Command(Id(world.Npc))) -> Conn {
 
 fn invis_command(conn: Conn, _: Command(_)) -> Conn {
   let self = conn.character_get(conn)
-  let flags = affect_toggle(self.affects, world.AffSuperInvisible)
-  let msg = case affect_in(flags, world.AffSuperInvisible) {
+  let affects = affect_toggle(self.affects, world.AffSuperInvisible)
+  let msg = case affect_in(affects, world.AffSuperInvisible) {
     True -> "You cloak yourself in night. You are now invisible!"
     False ->
       "You remove your nighted cloak and walk in the light. You are visible!"
   }
 
-  world.MobileInternal(..self, affects: flags)
+  world.MobileInternal(..self, affects:)
   |> conn.character_put(conn, _)
   |> conn.renderln(view.Leaf(msg))
   |> conn.prompt
-  |> conn.event(event.UpdateCharacter)
+  |> conn.event(event.UpdateAffects(affects))
 }
 
 fn god_mode_command(conn: Conn, _: Command(_)) -> Conn {
@@ -977,7 +977,7 @@ fn god_mode_command(conn: Conn, _: Command(_)) -> Conn {
   |> conn.character_put(conn, _)
   |> conn.renderln(view.Leaf(msg))
   |> conn.prompt
-  |> conn.event(event.UpdateCharacter)
+  |> conn.event(event.UpdateAffects(affects))
 }
 
 fn auto_revive_command(conn: Conn, _: Command(_)) -> Conn {

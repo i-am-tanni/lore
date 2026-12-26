@@ -12,9 +12,10 @@ import gleam/dict.{type Dict}
 import gleam/erlang/process.{type Subject}
 import gleam/option.{type Option}
 import lore/character/view
+import lore/server/bit_set.{type BitSet}
 import lore/server/output
 import lore/world.{
-  type Direction, type Id, type Mobile, type Room, type StringId,
+  type Direction, type Id, type MobAffect, type Mobile, type Room, type StringId,
 }
 import lore/world/keyword
 
@@ -161,7 +162,9 @@ pub type CharacterToRoomEvent {
   RoomCommunication(RoomCommunicationData)
   CombatRequest(CombatRequestData)
   Slay(SearchTerm(Mobile))
-  UpdateCharacter
+  /// The character's affects changed. This carries only what the character may
+  /// decide for itself. The room owns `hp` and `fighting`, so they are left out.
+  UpdateAffects(BitSet(MobAffect))
 }
 
 /// The zone polls the desination room whether it accepts or rejects the move.

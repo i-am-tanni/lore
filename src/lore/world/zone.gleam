@@ -126,9 +126,9 @@ pub fn move_request(
       room_registry.whereis(named_actors.room, to_room_id)
       |> result.replace_error(world.RoomLookupFailed(to_room_id)),
     )
+    use Approved <- result.try(move_poll(to_room_subject, data))
     // ..if approved, notify the character to update their room id
     process.send(from, move_commit(event.from, data))
-    use Approved <- result.try(move_poll(to_room_subject, data))
     // and then block until departure is completed so we can start the arrival.
     let Done = process.call(event.from, 1000, move_depart(_, data))
     Ok(process.send(to_room_subject, move_arrive(data.from, data)))
