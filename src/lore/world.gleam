@@ -411,7 +411,7 @@ pub fn container_unpack(
 pub fn item_get_from_container(
   list: List(ItemInstance),
   container_keyword: keyword.OrdinalSearch,
-  keyword: keyword.SpecifiedSearch,
+  keyword: keyword.Search,
 ) -> Result(#(List(ItemInstance), ItemInstance, List(ItemInstance)), ErrorItem) {
   use container <- result.try(
     keyword.find(list, container_keyword, item_matches)
@@ -514,7 +514,7 @@ pub fn item_update(
 
 pub fn items_partition(
   list: List(ItemInstance),
-  search: keyword.SpecifiedSearch,
+  search: keyword.Search,
   verb: String,
 ) -> Result(#(List(ItemInstance), List(ItemInstance)), ErrorItem) {
   case keyword.partition(list, search, item_matches) {

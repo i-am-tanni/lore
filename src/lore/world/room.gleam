@@ -706,7 +706,7 @@ fn broadcast(
 fn item_get(
   model: Model,
   event: Event(CharacterToRoomEvent, CharacterMessage),
-  search_info: keyword.SpecifiedSearch,
+  search_info: keyword.Search,
 ) -> #(Model, RoomEffect(CharacterMessage)) {
   case keyword.partition(model.room.items, search_info, item_keyword_matches) {
     // failure! no results found - nothing taken
@@ -816,7 +816,7 @@ fn item_find_and_put_in(
   model: Model,
   event: Event(CharacterToRoomEvent, CharacterMessage),
   container_keyword: keyword.OrdinalSearch,
-  item_keyword: keyword.SpecifiedSearch,
+  item_keyword: keyword.Search,
 ) -> #(Model, RoomEffect(CharacterMessage)) {
   let room = model.room
   let result = {

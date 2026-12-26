@@ -142,7 +142,7 @@ pub type CharacterToRoomEvent {
   MoveArrive(MoveArriveData)
   MoveAbort(reason: world.ErrorRoomRequest)
   TeleportRequest(to_room_id: Id(Room))
-  ItemGet(keyword: keyword.SpecifiedSearch)
+  ItemGet(keyword: keyword.Search)
   ItemGetAll
   ItemDrop(item_instance: world.ItemInstance)
   ItemGetAllIn(container: keyword.OrdinalSearch)
@@ -150,7 +150,7 @@ pub type CharacterToRoomEvent {
   /// The item(s) and container are both NOT found and we are looking in the room
   ItemFindAndPutIn(
     container_keyword: keyword.OrdinalSearch,
-    item_keyword: keyword.SpecifiedSearch,
+    item_keyword: keyword.Search,
   )
   /// The item(s) are already found but we need to find a container in the room
   ItemPutIn(items: List(world.ItemInstance), container: keyword.OrdinalSearch)
@@ -326,7 +326,7 @@ pub type CombatRequestData {
 pub type ContainerSearchData {
   ContainerSearchData(
     container_keyword: keyword.OrdinalSearch,
-    item_keyword: keyword.SpecifiedSearch,
+    item_keyword: keyword.Search,
   )
 }
 
