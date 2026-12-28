@@ -142,6 +142,7 @@ pub type CharacterToRoomEvent {
   MoveRequest(exit_keyword: Direction)
   MoveArrive(MoveArriveData)
   MoveAbort(reason: world.ErrorRoomRequest)
+  MoveDepart(MoveDepartData)
   TeleportRequest(to_room_id: Id(Room))
   ItemGet(keyword: keyword.Search)
   ItemGetAll
@@ -162,8 +163,8 @@ pub type CharacterToRoomEvent {
   RoomCommunication(RoomCommunicationData)
   CombatRequest(CombatRequestData)
   Slay(SearchTerm(Mobile))
-  /// The character's affects changed. This carries only what the character may
-  /// decide for itself. The room owns `hp` and `fighting`, so they are left out.
+  // The room owns `hp` and `fighting`, so they are omitted.
+  // This is for affects that the character decides for itself
   UpdateAffects(BitSet(MobAffect))
 }
 
@@ -176,7 +177,6 @@ pub type PollEvent {
 /// An event that occurs synchronously between rooms via a call from the zone.
 ///
 pub type InterRoomEvent {
-  MoveDepart(MoveDepartData)
   DoorUpdateBegin(DoorUpdateData)
 }
 
@@ -187,11 +187,7 @@ pub type RoomToRoomEvent {
 // Room Event data
 
 pub type MoveDepartData {
-  MoveDepartData(
-    exit_keyword: Option(Direction),
-    subject: Subject(CharacterMessage),
-    to_room_id: Id(Room),
-  )
+  MoveDepartData(exit_keyword: Option(Direction), to_room_id: Id(Room))
 }
 
 pub type MoveArriveData {

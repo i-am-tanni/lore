@@ -354,35 +354,26 @@ pub fn move_request(conn: Conn, exit_keyword: world.Direction) -> Conn {
 /// Spawns a character into a room.
 ///
 pub fn spawn(conn: Conn, to to_room_id: Id(Room)) -> Conn {
+  communication.subscribe(
+    conn.named_actors.communication,
+    communication.RoomChannel(to_room_id),
+    communication.Mobile(conn.self),
+  )
   let character = character_get(conn)
-  case to_room_id == character.room_id {
-    True -> {
-      let data =
-        event.MoveArriveData(from_room_id: None, from_exit_keyword: None)
-      let event =
-        event.new(
-          from: conn.self,
-          acting_character: world.trim_character(character),
-          data: event.MoveArrive(data),
-        )
-      Conn(..conn, events: [ToRoom(event:), ..conn.events])
-    }
+  let data = event.MoveArriveData(from_room_id: None, from_exit_keyword: None)
+  let event =
+    event.new(
+      from: conn.self,
+      acting_character: world.trim_character(character),
+      data: event.MoveArrive(data),
+    )
 
-    // .. else fix the room_id on the character to match
-    False -> {
-      let data =
-        event.MoveArriveData(from_room_id: None, from_exit_keyword: None)
-      let update = world.MobileInternal(..character, room_id: to_room_id)
-      let event =
-        event.new(
-          from: conn.self,
-          acting_character: world.trim_character(update),
-          data: event.MoveArrive(data),
-        )
-      let events = [ToRoom(event:), ..conn.events]
-      Conn(..conn, update_character: Some(update), events:)
-    }
+  let update_character = case to_room_id == character.room_id {
+    True -> None
+    False -> Some(world.MobileInternal(..character, room_id: to_room_id))
   }
+
+  Conn(..conn, update_character:, events: [ToRoom(event:), ..conn.events])
 }
 
 /// Subscribe to a chat channel.

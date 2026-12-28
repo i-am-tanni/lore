@@ -170,6 +170,7 @@ fn dispatch_from_character(
   let #(model, effect) = case event.data {
     event.MoveRequest(data) -> move_request(model, event, data)
     event.MoveArrive(data) -> move_arrive(model, event, data)
+    event.MoveDepart(data) -> move_depart(model, event, data)
     event.MoveAbort(reason) -> move_abort(model, event, reason)
     event.TeleportRequest(data) -> teleport_request(model, event, data)
     event.Look -> look_room(model, event)
@@ -210,7 +211,6 @@ fn dispatch_from_zone(
   let model = to_model(state)
 
   let #(model, effect) = case event.data {
-    event.MoveDepart(data) -> move_depart(model, event, data)
     event.DoorUpdateBegin(data) -> {
       let #(model, effect) = door_update(model, event, data)
       #(model, effect.batch([effect.send(event.from, event.Done), effect]))
@@ -434,11 +434,10 @@ fn move_vote(
 ///
 fn move_depart(
   model: Model,
-  event: Event(event.InterRoomEvent, event.Done),
+  event: Event(event.CharacterToRoomEvent, CharacterMessage),
   data: event.MoveDepartData,
-) -> #(Model, RoomEffect(event.Done)) {
+) -> #(Model, RoomEffect(CharacterMessage)) {
   let acting_character = event.acting_character
-  let subject = data.subject
   let notification =
     event.NotifyDepartData(data.exit_keyword, acting_character:)
     |> event.MoveNotifyDepart
@@ -456,13 +455,7 @@ fn move_depart(
     Model(..model, room:)
   }
 
-  let effects = [
-    effect.room_unsubscribe(subject),
-    effect.broadcast(notification),
-    effect.send(event.from, event.Done),
-  ]
-
-  #(model, effect.batch(effects))
+  #(model, effect.broadcast(notification))
 }
 
 // Move failed
@@ -544,7 +537,6 @@ fn move_arrive(
       )
     }),
     effect.broadcast(notification),
-    effect.room_subscribe(event.from),
     ..optional_effect
   ]
 

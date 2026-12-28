@@ -5,6 +5,7 @@ import gleam/option.{Some}
 import gleam/otp/actor
 import gleam/result.{try}
 import lore/world.{type Id, type SpawnGroup, type Zone}
+import lore/world/communication
 import lore/world/event.{
   type Done, type Event, type RoomMessage, type ZoneEvent, type ZoneMessage,
   Done, MoveKickoffData, ResetSpawnGroup, RoomToZone,
@@ -120,7 +121,7 @@ pub fn move_request(
   data: event.MoveKickoffData,
 ) -> Nil {
   let result = {
-    let MoveKickoffData(to_room_id:, from:, ..) = data
+    let MoveKickoffData(to_room_id:, from:, from_room_id:, ..) = data
     // Ask arrival if move is OK to proceed and block until answer is received
     use to_room_subject <- result.try(
       room_registry.whereis(named_actors.room, to_room_id)
@@ -129,9 +130,19 @@ pub fn move_request(
     use Approved <- result.try(move_poll(to_room_subject, data))
     // ..if approved, notify the character to update their room id
     process.send(from, move_commit(event.from, data))
-    // and then block until departure is completed so we can start the arrival.
-    let Done = process.call(event.from, 1000, move_depart(_, data))
-    Ok(process.send(to_room_subject, move_arrive(data.from, data)))
+    communication.unsubscribe(
+      named_actors.communication,
+      communication.RoomChannel(from_room_id),
+      communication.Mobile(from),
+    )
+    process.send(event.from, move_depart(data.from, data))
+    communication.subscribe(
+      named_actors.communication,
+      communication.RoomChannel(to_room_id),
+      communication.Mobile(from),
+    )
+    process.send(to_room_subject, move_arrive(data.from, data))
+    Ok(Nil)
   }
 
   case result {
@@ -189,17 +200,17 @@ fn move_abort(
 }
 
 fn move_depart(
-  self: Subject(event.Done),
+  self: Subject(event.CharacterMessage),
   data: event.MoveKickoffData,
 ) -> RoomMessage {
   let event.MoveKickoffData(acting_character:, exit_keyword:, to_room_id:, ..) =
     data
   let data =
-    event.MoveDepartData(subject: data.from, to_room_id:, exit_keyword:)
+    event.MoveDepartData(to_room_id:, exit_keyword:)
     |> event.MoveDepart
 
   event.new(from: self, acting_character:, data:)
-  |> event.InterRoom
+  |> event.CharacterToRoom
 }
 
 // Note we "fake" that this event is generated and sent from the
